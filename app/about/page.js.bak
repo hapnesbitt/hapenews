@@ -1,0 +1,102 @@
+// Filename: /frontend/app/about/page.js
+
+import React from 'react';
+import Link from 'next/link';
+import { Shield, BrainCircuit, Users, BookOpen, GitBranch } from 'lucide-react';
+
+const Section = ({ title, icon, children }) => (
+  <div className="p-8 rounded-2xl bg-slate-900/40 border border-slate-700/50 backdrop-blur-xl shadow-lg">
+    <div className="flex items-center gap-4 mb-4">
+      {icon}
+      <h2 className="text-2xl font-bold text-slate-200 mb-0 font-sans">{title}</h2>
+    </div>
+    <div className="prose prose-invert prose-lg max-w-none text-slate-300/90 font-serif space-y-4">
+      {children}
+    </div>
+  </div>
+);
+
+export default function CodexPage() {
+  return (
+    <div className="min-h-screen bg-slate-950 text-slate-200">
+      <main className="container mx-auto max-w-4xl p-6 sm:p-8 md:p-12">
+        <div className="space-y-12">
+
+          <div className="flex flex-col items-center text-center space-y-4 py-8">
+            <div className="p-4 rounded-2xl bg-gradient-to-br from-amber-500/30 via-amber-400/20 to-yellow-500/30 backdrop-blur-2xl border border-amber-400/60 shadow-[0_0_30px_rgba(251,191,36,0.4)]">
+              <BookOpen className="h-10 w-10 text-amber-300" />
+            </div>
+            <h1 className="text-4xl sm:text-5xl font-black font-sans tracking-tight text-slate-50">
+              The A.R.C. Codex
+            </h1>
+            <p className="text-xl text-amber-300/90 font-serif italic drop-shadow-sm">
+              The Philosophy of the Integrated Thought Clarifier
+            </p>
+          </div>
+
+          <Section 
+            title="The Mission: Clarity in Chaos"
+            icon={<Shield className="w-8 h-8 text-rose-400" />}
+          >
+            <p>
+              Our information landscape is fragmented. Emotional manipulation, misinformation, and bad-faith discourse dominate the public square. HapEnews exists to push back.
+            </p>
+            <p>
+              Our mission is to restore the signal-to-noise ratio in public conversation. We offer an <strong>Integrated Thought Clarifier</strong>—a framework of tools to help you analyze, synthesize, and think more clearly. We don’t tell you what to think; we show you how arguments work, and why they do or don’t hold up.
+            </p>
+            <p>
+              Our tools are built for professionals, educators, analysts, and civically engaged adults who want deeper insight in an era of overload.
+            </p>
+          </Section>
+
+          <Section
+            title="Our Method: The Three Lenses"
+            icon={<BrainCircuit className="w-8 h-8 text-blue-400" />}
+          >
+            <p>
+              We evaluate each story using a structured framework designed to clarify thought and anticipate manipulation:
+            </p>
+            <ul>
+              <li>
+                <strong>Blue Team (The Analyst):</strong> A calm, dispassionate breakdown of a narrative’s credibility, claims, and structure. It filters out emotional noise.
+              </li>
+              <li>
+                <strong>Red Team (The Strategist):</strong> Identifies how a bad-faith actor might exploit, distort, or weaponize the message.
+              </li>
+              <li>
+                <strong>Purple Team (The Synthesis):</strong> A resilient executive briefing that integrates both perspectives, offering clear and robust conclusions. This is our signature: the Integrated Thought Clarifier.
+              </li>
+            </ul>
+            <p>
+              We analyze publicly available sources and transform them through our proprietary analytical framework. Transparency, neutrality, and civility guide our methodology.
+            </p>
+          </Section>
+
+          <Section 
+            title="Ethos: Privacy, Integrity, Civility"
+            icon={<Users className="w-8 h-8 text-green-400" />}
+          >
+            <p>
+              We reject surveillance capitalism and outrage-driven algorithms. HapEnews does not track readers, sell data, or manipulate emotions. Our goal is cognitive empowerment—nothing more, nothing less.
+            </p>
+            <p>
+              Every post adheres to our <strong>civility threshold</strong>, ensuring that respectful disagreement is preserved while toxicity is filtered out. We welcome spirited engagement grounded in respect and evidence.
+            </p>
+          </Section>
+
+          <div className="text-center py-8">
+            <Link href="/" className="text-slate-400 hover:text-amber-300 transition-colors">
+              ← Back to the Feed
+            </Link>
+          </div>
+
+          <footer className="text-center text-sm text-slate-600 pt-8 pb-4 border-t border-slate-800">
+            <p>© {new Date().getFullYear()} HapEnews. All content independently produced. No ads, no tracking, no clickbait — just thoughtful analysis.</p>
+          </footer>
+
+        </div>
+      </main>
+    </div>
+  );
+}
+

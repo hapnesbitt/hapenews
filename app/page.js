@@ -1,103 +1,105 @@
-import Image from "next/image";
+// Filename: /home/www/itc_stack/frontend/app/page.js
+// FINAL LAZY-LOADING VERSION w/ DASHBOARD HEADER
 
-export default function Home() {
+import React from 'react';
+// [FINAL FIX] Importing DashboardClient, which contains our header AND FeedClient.
+import DashboardClient from '@/components/DashboardClient';
+import PageWrapper from '@/components/layout/PageWrapper';
+
+// --- SERVER-SIDE DATA FETCHING (No changes needed here) ---
+async function getData() {
+  try {
+    const [feedRes, commentsRes] = await Promise.all([
+      // Fetching the initial 15 articles.
+      fetch('http://localhost:5005/api/get_feed?limit=1', { next: { revalidate: 60 } }),
+      fetch('http://localhost:5005/api/get_comments', { next: { revalidate: 60 } })
+    ]);
+
+    let feedData = [];
+    if (feedRes.ok) {
+      feedData = await feedRes.json();
+    } else {
+      console.error(`[SERVER FETCH ERROR] Failed to fetch feed. Status: ${feedRes.status}`);
+    }
+
+    let commentsData = [];
+    if (commentsRes.ok) {
+      commentsData = await commentsRes.json();
+    } else {
+      console.error(`[SERVER FETCH ERROR] Failed to fetch comments. Status: ${commentsRes.status}`);
+    }
+
+    return {
+      initialFeed: Array.isArray(feedData) ? feedData : [],
+      initialComments: Array.isArray(commentsData) ? commentsData : [],
+    };
+
+  } catch (error) {
+    console.error('[SERVER NETWORK ERROR] Could not connect to the API.', error);
+    return { initialFeed: [], initialComments: [] };
+  }
+}
+
+// --- METADATA GENERATION (No changes needed here) ---
+export async function generateMetadata() {
+  const { initialFeed } = await getData();
+  const latestPost = initialFeed[0];
+
+  const baseUrl = 'https://itc.mine.nu';
+  let title = 'HapEnews - Clarity in Chaos';
+  let description = 'An Integrated Thought Clarifier for a complex world.';
+  let imageUrl = `${baseUrl}/default-og-image.png`;
+
+  if (latestPost) {
+    title = `${latestPost?.title || 'Untitled Post'} | HapEnews`;
+    description = `A.R.C. ANALYSIS: ${latestPost?.blue_team_analysis?.substring(0, 250) || ''}...`;
+    imageUrl = latestPost?.imageUrl || imageUrl;
+  }
+
+  return {
+    title,
+    description,
+    viewport: 'width=device-width, initial-scale=1',
+    robots: 'index, follow',
+    alternates: {
+      canonical: baseUrl,
+    },
+    openGraph: {
+      title,
+      description,
+      url: baseUrl,
+      siteName: 'HapEnews',
+      images: [{ url: imageUrl, width: 1200, height: 630, alt: title }],
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: [imageUrl],
+    },
+    other: {
+      'application/ld+json': JSON.stringify({
+        '@context': 'https://schema.org',
+        '@type': 'NewsMediaOrganization',
+        name: 'HapEnews',
+        url: baseUrl,
+        logo: `${baseUrl}/logo.png`,
+        description: description,
+      }),
+    },
+  };
+}
+
+// --- THE MAIN PAGE COMPONENT ---
+export default async function Dashboard() {
+  const { initialFeed, initialComments } = await getData();
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              app/page.js
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
-
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
-      </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
-      </footer>
-    </div>
+    <PageWrapper>
+      <div>
+        {/* [FINAL FIX] Using DashboardClient again to restore the header. */}
+        <DashboardClient initialFeed={initialFeed} initialComments={initialComments} />
+      </div>
+    </PageWrapper>
   );
 }
