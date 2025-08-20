@@ -1,9 +1,14 @@
+// Filename: /frontend/components/layout/PageWrapper.tsx
+// FINAL VERSION: Now includes the conditional Back to Home button logic.
 'use client';
 
 import React from 'react';
 import { motion } from 'framer-motion';
+import Link from 'next/link'; // Import Link
+import { ArrowLeft } from 'lucide-react'; // Import ArrowLeft
 
-function PageWrapper({ children }: { children: React.ReactNode }) {
+// Update the component to accept the optional prop
+function PageWrapper({ children, showBackButton = false }: { children: React.ReactNode; showBackButton?: boolean }) {
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 text-slate-50 font-sans">
       <div className="fixed inset-0 overflow-hidden pointer-events-none">
@@ -11,6 +16,19 @@ function PageWrapper({ children }: { children: React.ReactNode }) {
         <div className="absolute -bottom-40 -left-40 w-96 h-96 bg-purple-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
         <div className="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-cyan-500/5 rounded-full blur-3xl animate-pulse delay-2000"></div>
       </div>
+      
+      {/* ✅ This is the button logic, now inside the wrapper and controlled by the prop */}
+      {showBackButton && (
+        <div className="fixed top-4 left-4 z-50">
+            <Link href="/" aria-label="Back to home">
+                <div className="inline-flex items-center gap-2 px-3 py-2 bg-slate-800/80 hover:bg-slate-700/90 text-slate-100 rounded-xl shadow-lg backdrop-blur transition">
+                    <ArrowLeft className="h-4 w-4" />
+                    <span className="text-sm">Home</span>
+                </div>
+            </Link>
+        </div>
+      )}
+
       <main className="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
@@ -24,4 +42,3 @@ function PageWrapper({ children }: { children: React.ReactNode }) {
   );
 }
 export default React.memo(PageWrapper);
-

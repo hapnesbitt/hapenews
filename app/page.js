@@ -11,8 +11,8 @@ async function getData() {
   try {
     const [feedRes, commentsRes] = await Promise.all([
       // Fetching the initial 15 articles.
-      fetch('http://localhost:5005/api/get_feed?limit=1', { next: { revalidate: 60 } }),
-      fetch('http://localhost:5005/api/get_comments', { next: { revalidate: 60 } })
+    fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/get_feed?limit=1`, { next: { revalidate: 60 } }),
+    fetch(`${process.env.NEXT_PUBLIC_BACKEND_URL}/api/get_comments`, { next: { revalidate: 60 } })
     ]);
 
     let feedData = [];
