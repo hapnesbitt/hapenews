@@ -1,0 +1,154 @@
+/* LayoutTheme.module.css v7 - Fixed */
+
+.wrapper {
+  background: linear-gradient(135deg, #8B0000, #4B0000);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', sans-serif;
+  color: #fff;
+}
+
+/* Fixed: Added missing mainContent class */
+.mainContent {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1rem;
+  background: rgba(0, 0, 0, 0.8);
+  border-radius: 1rem;
+  margin: 1rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(10px);
+}
+
+/* Card container for main content */
+.card {
+  margin: 0 auto;
+  width: 100%;
+  max-width: 1200px;
+  background: rgba(0, 0, 0, 0.8);
+  border-radius: 1rem;
+  padding: 2rem;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+  backdrop-filter: blur(10px);
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  overflow: hidden;
+}
+
+/* Sidebar */
+.sidebar {
+  border-right: 1px solid rgba(255,255,255,0.2);
+  background-color: rgba(50, 0, 0, 0.9);
+  backdrop-filter: blur(8px);
+  color: #fff;
+}
+
+/* Fixed: Use proper CSS Modules targeting */
+.button {
+  color: #fff;
+  background-color: rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255,255,255,0.2);
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.2s ease-in-out;
+}
+
+.button:hover {
+  background-color: rgba(255, 255, 255, 0.15);
+  color: #ffddcc;
+}
+
+/* Fixed: Sidebar link styles */
+.sidebarLink {
+  color: #fff;
+  transition: color 0.2s ease;
+  text-decoration: none;
+}
+
+.sidebarLink:hover {
+  color: #ffddcc;
+}
+
+/* Fixed: Sidebar text */
+.sidebarText {
+  font-size: 0.75rem;
+  text-align: center;
+  margin-top: 0.25rem;
+}
+
+/* Mobile menu overlay - Added missing mobile support */
+.mobileOverlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(4px);
+  z-index: 50;
+}
+
+.mobileMenu {
+  position: fixed;
+  top: 0;
+  left: 0;
+  height: 100vh;
+  width: 280px;
+  background: rgba(50, 0, 0, 0.95);
+  backdrop-filter: blur(10px);
+  z-index: 51;
+  padding: 2rem;
+  transform: translateX(-100%);
+  transition: transform 0.3s ease-in-out;
+}
+
+.mobileMenuOpen {
+  transform: translateX(0);
+}
+
+.mobileMenuHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.menuToggle {
+  position: fixed;
+  top: 1rem;
+  left: 1rem;
+  z-index: 52;
+  background: rgba(50, 0, 0, 0.9);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 0.5rem;
+  padding: 0.5rem;
+  color: #fff;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+
+.menuToggle:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .card {
+    padding: 1rem;
+  }
+  
+  .mainContent {
+    margin: 0.5rem;
+    padding: 0.5rem;
+  }
+}
+
+/* Desktop sidebar spacing fix */
+@media (min-width: 769px) {
+  .wrapper {
+    padding-left: 7rem; /* Account for fixed sidebar */
+  }
+}

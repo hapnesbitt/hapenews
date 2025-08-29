@@ -46,12 +46,12 @@ export async function generateMetadata() {
   const latestPost = initialFeed[0];
 
   const baseUrl = 'https://itc.mine.nu';
-  let title = 'HapEnews - Clarity in Chaos';
+  let title = 'Learn To Be Free';
   let description = 'An Integrated Thought Clarifier for a complex world.';
   let imageUrl = `${baseUrl}/default-og-image.png`;
 
   if (latestPost) {
-    title = `${latestPost?.title || 'Untitled Post'} | HapEnews`;
+    title = `${latestPost?.title || 'Untitled Post'} | Learn To Be Free`;
     description = `A.R.C. ANALYSIS: ${latestPost?.blue_team_analysis?.substring(0, 250) || ''}...`;
     imageUrl = latestPost?.imageUrl || imageUrl;
   }
@@ -59,7 +59,6 @@ export async function generateMetadata() {
   return {
     title,
     description,
-    viewport: 'width=device-width, initial-scale=1',
     robots: 'index, follow',
     alternates: {
       canonical: baseUrl,
@@ -68,7 +67,7 @@ export async function generateMetadata() {
       title,
       description,
       url: baseUrl,
-      siteName: 'HapEnews',
+      siteName: 'LearnToBeFree',
       images: [{ url: imageUrl, width: 1200, height: 630, alt: title }],
       type: 'website',
     },
@@ -82,7 +81,7 @@ export async function generateMetadata() {
       'application/ld+json': JSON.stringify({
         '@context': 'https://schema.org',
         '@type': 'NewsMediaOrganization',
-        name: 'HapEnews',
+        name: 'LearnToBeFree',
         url: baseUrl,
         logo: `${baseUrl}/logo.png`,
         description: description,

@@ -1,6 +1,4 @@
-// File: /frontend/app/layout.js
-// CORRECTED VERSION: Removed the accidental explanatory text.
-
+// File: layout.js - Fixed version with proper mobile support
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
@@ -9,16 +7,23 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Shield, BookOpen, Send, FileText, Mail, Menu, X } from 'lucide-react';
 import { Source_Sans_3, Source_Serif_4 } from 'next/font/google';
 import { cn } from "@/lib/utils";
+import styles from './LayoutTheme.module.css';
 import './globals.css';
 import AdSense from '@/components/AdSense';
 
 const fontSans = Source_Sans_3({ subsets: ["latin"], variable: "--font-sans" });
 const fontSerif = Source_Serif_4({ subsets: ["latin"], variable: "--font-serif" });
 
-const SidebarContent = ({ mainScrollRef, closeSidebar }) => {
+const SidebarContent = ({ mainScrollRef, closeSidebar, isMobile = false }) => {
   const handleLogoClick = () => {
-    if (mainScrollRef.current) mainScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    if (mainScrollRef?.current) {
+      mainScrollRef.current.scrollTo({ top: 0, behavior: 'smooth' });
+    }
     if (closeSidebar) closeSidebar();
+  };
+
+  const handleLinkClick = () => {
+    if (closeSidebar && isMobile) closeSidebar();
   };
 
   const links = [
@@ -31,47 +36,146 @@ const SidebarContent = ({ mainScrollRef, closeSidebar }) => {
   ];
 
   return (
-    <>
-      <Link href="/" passHref>
-        <div onClick={handleLogoClick} className="flex flex-col items-center gap-2 cursor-pointer text-center">
-          <motion.div whileHover={{ scale: 1.1, rotate: -5 }}
-            className="rounded-lg bg-gradient-to-br from-white/20 via-white/10 to-white/5 p-3 shadow-lg border border-white/20 backdrop-blur-md">
-            <Shield className="h-8 w-8 text-amber-300" />
-          </motion.div>
-          <p className="max-w-full text-[10px] font-bold uppercase tracking-wider text-amber-200/80">{`Hap's News`}</p>
-        </div>
-      </Link>
+    <div className={`flex flex-col ${isMobile ? 'items-start' : 'items-center'} h-full`}>
+      {/* Logo Section */}
+      <div className={`${isMobile ? 'mb-8' : 'mb-6'}`}>
+        <Link href="/" passHref>
+          <div 
+            onClick={handleLogoClick} 
+            className={`flex ${isMobile ? 'flex-row gap-3' : 'flex-col gap-2'} items-center cursor-pointer text-center`}
+          >
+            <motion.div 
+              whileHover={{ scale: 1.1, rotate: -5 }}
+              className="rounded-lg bg-gradient-to-br from-white/20 via-white/10 to-white/5 p-3 shadow-lg border border-white/20 backdrop-blur-md"
+            >
+              <Shield className="h-8 w-8 text-amber-300" />
+            </motion.div>
+            <p className={`${styles.sidebarText} ${isMobile ? 'text-base' : 'text-[10px]'} font-bold uppercase tracking-wider text-amber-200/80`}>
+              Learn To Be Free
+            </p>
+          </div>
+        </Link>
+      </div>
 
-      <div className="flex flex-col items-start md:items-center gap-6 w-full px-4 md:px-0 mt-8">
+      {/* Navigation Links */}
+      <nav className={`flex flex-col ${isMobile ? 'items-start gap-4 w-full' : 'items-center gap-6'}`}>
         {links.map((link, idx) =>
           link.divider ? (
-            <div key={idx} className="my-2 border-t border-white/20 w-full md:w-1/2"></div>
+            <div key={idx} className={`border-t border-white/20 ${isMobile ? 'w-full my-2' : 'w-1/2 my-2'}`} />
           ) : (
             <Link key={idx} href={link.href} passHref>
               <div
-                onClick={closeSidebar}
-                className="flex items-center gap-3 cursor-pointer text-slate-200 transition-all hover:text-white p-2 rounded-md hover:bg-white/10 backdrop-blur-sm">
-                {link.icon}<span className="text-sm font-medium">{link.label}</span>
+                onClick={handleLinkClick}
+                className={cn(
+                  styles.sidebarLink,
+                  "flex items-center gap-3 cursor-pointer transition-all p-2 rounded-md hover:bg-white/10 backdrop-blur-sm",
+                  isMobile ? "w-full" : ""
+                )}
+              >
+                {link.icon}
+                <span className="text-sm font-medium">{link.label}</span>
               </div>
             </Link>
           )
         )}
-      </div>
-    </>
+      </nav>
+    </div>
   );
 };
+
+const MobileMenu = ({ isOpen, onClose, mainScrollRef }) => (
+  <AnimatePresence>
+    {isOpen && (
+      <>
+        {/* Overlay */}
+        <motion.div
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          className={styles.mobileOverlay}
+          onClick={onClose}
+        />
+        
+        {/* Menu Panel */}
+        <motion.div
+          initial={{ x: '-100%' }}
+          animate={{ x: 0 }}
+          exit={{ x: '-100%' }}
+          transition={{ type: 'tween', duration: 0.3 }}
+          className={styles.mobileMenu}
+        >
+          {/* Menu Header */}
+          <div className={styles.mobileMenuHeader}>
+            <h2 className="text-lg font-semibold text-white">Menu</h2>
+            <button
+              onClick={onClose}
+              className={cn(styles.button, "p-2")}
+              aria-label="Close menu"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+          
+          {/* Menu Content */}
+          <SidebarContent 
+            mainScrollRef={mainScrollRef} 
+            closeSidebar={onClose} 
+            isMobile={true}
+          />
+        </motion.div>
+      </>
+    )}
+  </AnimatePresence>
+);
 
 export default function RootLayout({ children }) {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
   const [isDesktop, setIsDesktop] = useState(true);
   const mainScrollRef = useRef(null);
 
+  // Handle responsive behavior
   useEffect(() => {
-    const checkIsDesktop = () => setIsDesktop(window.innerWidth >= 768);
+    const checkIsDesktop = () => {
+      const desktop = window.innerWidth >= 768;
+      setIsDesktop(desktop);
+      
+      // Close mobile menu if switching to desktop
+      if (desktop && isSidebarOpen) {
+        setIsSidebarOpen(false);
+      }
+    };
+    
     checkIsDesktop();
     window.addEventListener('resize', checkIsDesktop);
     return () => window.removeEventListener('resize', checkIsDesktop);
-  }, []);
+  }, [isSidebarOpen]);
+
+  // Handle escape key for mobile menu
+  useEffect(() => {
+    const handleEscape = (e) => {
+      if (e.key === 'Escape' && isSidebarOpen) {
+        setIsSidebarOpen(false);
+      }
+    };
+
+    document.addEventListener('keydown', handleEscape);
+    return () => document.removeEventListener('keydown', handleEscape);
+  }, [isSidebarOpen]);
+
+  // Prevent body scroll when mobile menu is open
+  useEffect(() => {
+    if (isSidebarOpen && !isDesktop) {
+      document.body.style.overflow = 'hidden';
+    } else {
+      document.body.style.overflow = 'unset';
+    }
+    
+    return () => {
+      document.body.style.overflow = 'unset';
+    };
+  }, [isSidebarOpen, isDesktop]);
+
+  const toggleSidebar = () => setIsSidebarOpen(!isSidebarOpen);
 
   return (
     <html lang="en" className="dark" suppressHydrationWarning>
@@ -82,52 +186,40 @@ export default function RootLayout({ children }) {
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <AdSense />
       </head>
-      <body className={cn("min-h-screen bg-background font-sans antialiased", fontSans.variable, fontSerif.variable)}>
-        <div className="relative min-h-screen">
-          {isDesktop ? (
-            <nav className="fixed top-0 left-0 z-50 flex h-full w-28 flex-col items-center justify-between border-r border-white/20 bg-white/10 backdrop-blur-md py-8 shadow-xl">
-              <SidebarContent mainScrollRef={mainScrollRef} />
-            </nav>
-          ) : (
-            <>
-              <button
-                onClick={() => setIsSidebarOpen(true)}
-                className="fixed top-4 left-4 z-50 p-2 rounded-full bg-white/20 text-slate-300 backdrop-blur-md hover:bg-white/30 transition-colors"
-                aria-label="Open navigation menu">
-                <Menu />
-              </button>
-              <AnimatePresence>
-                {isSidebarOpen && (
-                  <>
-                    <motion.div
-                      initial={{ opacity: 0 }}
-                      animate={{ opacity: 1 }}
-                      exit={{ opacity: 0, transition: { duration: 0.2 } }}
-                      onClick={() => setIsSidebarOpen(false)}
-                      className="fixed inset-0 z-40 bg-black/50 backdrop-blur-sm"
-                    />
-                    <motion.nav
-                      initial={{ x: '-100%' }}
-                      animate={{ x: 0, transition: { type: 'spring', stiffness: 300, damping: 30 } }}
-                      exit={{ x: '-100%' }}
-                      transition={{ type: 'tween', ease: 'easeOut', duration: 0.3 }}
-                      className="fixed top-0 left-0 z-50 flex h-full w-64 flex-col justify-between border-r border-white/20 bg-white/10 backdrop-blur-md py-8 shadow-xl"
-                    >
-                      <SidebarContent mainScrollRef={mainScrollRef} closeSidebar={() => setIsSidebarOpen(false)} />
-                      <button
-                        onClick={() => setIsSidebarOpen(false)}
-                        className="absolute top-4 right-4 p-2 text-slate-300"
-                        aria-label="Close navigation menu"
-                      >
-                        <X />
-                      </button>
-                    </motion.nav>
-                  </>
-                )}
-              </AnimatePresence>
-            </>
-          )}
-          <main ref={mainScrollRef} className={cn("h-screen overflow-y-auto", { "md:pl-28": isDesktop })}>
+      <body className={cn(styles.wrapper, fontSans.variable, fontSerif.variable)}>
+        {/* Desktop Sidebar */}
+        {isDesktop && (
+          <nav className={cn(
+            styles.sidebar,
+            "fixed top-0 left-0 z-40 flex h-full w-28 flex-col items-center justify-between py-8 shadow-xl"
+          )}>
+            <SidebarContent mainScrollRef={mainScrollRef} />
+          </nav>
+        )}
+
+        {/* Mobile Menu Button */}
+        {!isDesktop && (
+          <button
+            onClick={toggleSidebar}
+            className={styles.menuToggle}
+            aria-label="Open menu"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        )}
+
+        {/* Mobile Menu */}
+        {!isDesktop && (
+          <MobileMenu 
+            isOpen={isSidebarOpen} 
+            onClose={() => setIsSidebarOpen(false)}
+            mainScrollRef={mainScrollRef}
+          />
+        )}
+
+        {/* Main Content */}
+        <div className={`relative min-h-screen ${isDesktop ? 'md:pl-28' : ''}`}>
+          <main ref={mainScrollRef} className={styles.mainContent}>
             {children}
           </main>
         </div>
@@ -136,7 +228,7 @@ export default function RootLayout({ children }) {
   );
 }
 
-export const viewport = {
-  width: 'device-width',
-  initialScale: 1,
+export const viewport = { 
+  width: 'device-width', 
+  initialScale: 1 
 };

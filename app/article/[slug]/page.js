@@ -252,9 +252,6 @@ export default async function ArticlePage({ params }) {
                 src={article.imageUrl} 
                 alt={article.title}
                 className="w-full h-auto max-h-96 object-cover"
-                onError={(e) => {
-                  e.currentTarget.style.display = 'none';
-                }}
               />
             </div>
           )}
